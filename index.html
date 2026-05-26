@@ -1,0 +1,912 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ZihinGücü — Beynin Hâlâ Çalışıyor mu?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Unbounded:wght@300;400;700;900&family=Instrument+Serif:ital@1&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --ink:#0d0d0d;
+  --paper:#f5f0e8;
+  --paper2:#ede8de;
+  --red:#c0392b;
+  --red-light:#fdf0ee;
+  --green:#1a7a4a;
+  --green-light:#edf7f1;
+  --amber:#b8860b;
+  --amber-light:#fdf8e8;
+  --mono:'Space Mono',monospace;
+  --display:'Unbounded',sans-serif;
+  --serif:'Instrument Serif',serif;
+}
+html{scroll-behavior:smooth}
+body{background:var(--paper);color:var(--ink);font-family:var(--mono);min-height:100vh;cursor:default}
+
+/* SCANLINE TEXTURE */
+body::after{content:'';position:fixed;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,0.015) 2px,rgba(0,0,0,0.015) 4px);pointer-events:none;z-index:9999}
+
+/* NAV */
+nav{
+  position:sticky;top:0;z-index:100;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:.75rem 2rem;
+  background:var(--ink);color:var(--paper);
+  font-family:var(--display);font-size:.65rem;letter-spacing:.1em;
+  border-bottom:3px solid var(--red);
+}
+.logo{font-weight:900;font-size:.8rem;letter-spacing:.05em}
+.logo span{color:#ff6b5b}
+.nav-tabs{display:flex;gap:0}
+.nav-tab{
+  padding:.5rem 1rem;font-family:var(--mono);font-size:.65rem;
+  letter-spacing:.08em;text-transform:uppercase;cursor:pointer;
+  background:transparent;color:rgba(245,240,232,.5);border:none;
+  border-left:1px solid rgba(255,255,255,.1);
+  transition:all .15s;
+}
+.nav-tab:first-child{border-left:none}
+.nav-tab:hover{color:var(--paper);background:rgba(255,255,255,.05)}
+.nav-tab.active{background:var(--red);color:#fff}
+
+/* PAGES */
+.page{display:none}.page.active{display:block}
+
+/* ══ HERO ══ */
+.hero{max-width:1000px;margin:0 auto;padding:5rem 2rem 3rem}
+.overline{
+  font-family:var(--mono);font-size:.65rem;letter-spacing:.2em;
+  text-transform:uppercase;color:var(--red);
+  margin-bottom:1.5rem;display:flex;align-items:center;gap:.75rem
+}
+.overline::before{content:'';width:40px;height:1px;background:var(--red)}
+h1{
+  font-family:var(--display);font-size:clamp(2.4rem,6vw,5.5rem);
+  font-weight:900;line-height:.95;letter-spacing:-.03em;
+  margin-bottom:2rem;
+}
+h1 .strike{text-decoration:line-through;opacity:.3}
+h1 .serif{font-family:var(--serif);font-style:italic;font-weight:300;font-size:1.1em;color:var(--red)}
+
+.hero-desc{
+  font-family:var(--mono);font-size:.85rem;line-height:1.9;
+  color:#444;max-width:580px;margin-bottom:3rem;
+  border-left:2px solid var(--red);padding-left:1.25rem;
+}
+
+.hero-cta{display:flex;gap:1rem;flex-wrap:wrap}
+.btn{
+  font-family:var(--display);font-size:.7rem;font-weight:700;
+  letter-spacing:.08em;text-transform:uppercase;
+  padding:.75rem 1.75rem;border:2px solid var(--ink);
+  cursor:pointer;transition:all .15s;text-decoration:none;
+  display:inline-block;
+}
+.btn-primary{background:var(--ink);color:var(--paper)}
+.btn-primary:hover{background:var(--red);border-color:var(--red)}
+.btn-ghost{background:transparent;color:var(--ink)}
+.btn-ghost:hover{background:var(--ink);color:var(--paper)}
+
+/* TICKER */
+.ticker{
+  background:var(--ink);color:var(--paper);
+  padding:.6rem 0;overflow:hidden;white-space:nowrap;
+  font-family:var(--mono);font-size:.7rem;letter-spacing:.05em;
+  margin:3rem 0;
+}
+.ticker-inner{display:inline-block;animation:ticker 25s linear infinite}
+@keyframes ticker{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.tick-item{display:inline-block;margin:0 2rem;color:rgba(245,240,232,.6)}
+.tick-item span{color:var(--red)}
+
+/* TRUTH CARDS */
+.truths{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:0;
+  border:2px solid var(--ink);margin:3rem 0;
+}
+.truth{
+  padding:2rem;border-right:2px solid var(--ink);
+  transition:background .2s;
+}
+.truth:last-child{border-right:none}
+.truth:hover{background:var(--paper2)}
+.truth-num{
+  font-family:var(--display);font-size:3rem;font-weight:900;
+  color:rgba(13,13,13,.1);line-height:1;margin-bottom:1rem;
+}
+.truth-text{font-size:.8rem;line-height:1.8;color:#333}
+
+/* ══ GÖREV MOTORU ══ */
+.task-wrap{max-width:800px;margin:0 auto;padding:4rem 2rem}
+
+.task-header{
+  display:flex;align-items:flex-start;justify-content:space-between;
+  gap:2rem;margin-bottom:3rem;flex-wrap:wrap
+}
+.task-meta{flex:1}
+.task-counter{
+  font-family:var(--display);font-size:5rem;font-weight:900;
+  line-height:1;color:rgba(13,13,13,.08);
+  letter-spacing:-.04em;
+}
+.task-title{
+  font-family:var(--display);font-size:1.4rem;font-weight:700;
+  letter-spacing:-.02em;line-height:1.2;margin-bottom:.5rem;
+}
+.task-sub{font-size:.75rem;color:#666;line-height:1.7}
+
+.timer-box{
+  background:var(--ink);color:var(--paper);
+  padding:1.25rem 1.5rem;min-width:120px;text-align:center;
+  font-family:var(--display);
+}
+.timer-label{font-size:.55rem;letter-spacing:.15em;text-transform:uppercase;opacity:.5;margin-bottom:.25rem}
+.timer-val{font-size:2rem;font-weight:900;letter-spacing:-.02em;color:#ff6b5b;font-family:var(--mono)}
+
+/* GÖREV KART */
+.task-card{
+  border:2px solid var(--ink);background:#fff;
+  margin-bottom:2rem;position:relative;overflow:hidden;
+}
+.task-card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:3px;
+  background:var(--red);
+}
+.task-card-header{
+  padding:1.5rem 1.5rem 1rem;
+  border-bottom:1px solid var(--paper2);
+  display:flex;gap:1rem;align-items:flex-start;
+}
+.task-icon{
+  font-size:1.8rem;width:48px;height:48px;
+  display:flex;align-items:center;justify-content:center;
+  background:var(--paper);border:1px solid var(--paper2);flex-shrink:0;
+}
+.task-prompt{
+  font-family:var(--display);font-size:1rem;font-weight:700;
+  letter-spacing:-.01em;line-height:1.4;
+}
+.task-hint{
+  font-family:var(--mono);font-size:.7rem;color:#888;
+  margin-top:.5rem;line-height:1.6;
+}
+.task-card-body{padding:1.5rem}
+
+textarea{
+  width:100%;min-height:160px;
+  border:1.5px solid #ccc;padding:1rem;
+  font-family:var(--mono);font-size:.85rem;line-height:1.8;
+  resize:vertical;background:var(--paper);color:var(--ink);
+  transition:border-color .2s;outline:none;
+}
+textarea:focus{border-color:var(--ink)}
+textarea::placeholder{color:#aaa;font-style:italic}
+
+.char-count{
+  font-family:var(--mono);font-size:.65rem;color:#aaa;
+  text-align:right;margin-top:.4rem;letter-spacing:.05em;
+}
+
+.submit-row{display:flex;justify-content:flex-end;margin-top:1rem;gap:1rem;align-items:center}
+.skip-btn{
+  font-family:var(--mono);font-size:.65rem;letter-spacing:.08em;
+  text-transform:uppercase;color:#aaa;cursor:pointer;
+  background:none;border:none;text-decoration:underline;
+}
+.skip-btn:hover{color:var(--red)}
+
+/* EVALUATION */
+.eval-wrap{
+  border:2px solid var(--ink);background:var(--ink);color:var(--paper);
+  padding:2rem;margin-bottom:2rem;
+  display:none;position:relative;overflow:hidden;
+}
+.eval-wrap.visible{display:block}
+.eval-header{
+  display:flex;align-items:center;gap:1rem;margin-bottom:1.5rem;
+}
+.eval-score-big{
+  font-family:var(--display);font-size:3.5rem;font-weight:900;
+  line-height:1;letter-spacing:-.04em;
+}
+.eval-score-big.low{color:#ff6b5b}
+.eval-score-big.mid{color:#ffd700}
+.eval-score-big.high{color:#4ade80}
+.eval-label{
+  font-family:var(--display);font-size:1.2rem;font-weight:700;
+  letter-spacing:-.02em;line-height:1.2;
+}
+.eval-label small{display:block;font-size:.65rem;font-weight:400;opacity:.5;letter-spacing:.1em;text-transform:uppercase;margin-bottom:.3rem}
+.eval-text{
+  font-family:var(--mono);font-size:.8rem;line-height:1.9;
+  color:rgba(245,240,232,.75);border-left:2px solid #ff6b5b;
+  padding-left:1rem;margin-bottom:1.5rem;
+}
+.eval-dimensions{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:.75rem;
+  margin-top:1.5rem;
+}
+.dim{
+  background:rgba(255,255,255,.05);
+  padding:.75rem;
+}
+.dim-name{font-size:.6rem;letter-spacing:.1em;text-transform:uppercase;opacity:.5;margin-bottom:.4rem}
+.dim-bar{height:3px;background:rgba(255,255,255,.1);margin-bottom:.4rem}
+.dim-fill{height:100%;background:#ff6b5b;transition:width 1s ease}
+.dim-fill.mid{background:#ffd700}
+.dim-fill.high{background:#4ade80}
+.dim-val{font-family:var(--display);font-size:.85rem;font-weight:700}
+
+.loading-eval{
+  display:flex;align-items:center;gap:1rem;
+  font-family:var(--mono);font-size:.75rem;opacity:.7;
+  padding:1rem 0;
+}
+.loading-dots span{
+  display:inline-block;width:6px;height:6px;border-radius:50%;
+  background:var(--red);margin:0 2px;
+  animation:dot 1.2s ease-in-out infinite;
+}
+.loading-dots span:nth-child(2){animation-delay:.2s}
+.loading-dots span:nth-child(3){animation-delay:.4s}
+@keyframes dot{0%,80%,100%{transform:scale(0.6);opacity:.4}40%{transform:scale(1);opacity:1}}
+
+/* SONUÇ */
+.result-wrap{
+  border:2px solid var(--ink);padding:3rem;
+  text-align:center;background:#fff;
+  display:none;
+}
+.result-wrap.visible{display:block}
+.result-grade{
+  font-family:var(--display);font-size:6rem;font-weight:900;
+  line-height:1;letter-spacing:-.06em;margin-bottom:.5rem;
+}
+.grade-F{color:var(--red)}
+.grade-C{color:var(--amber)}
+.grade-B{color:#2563eb}
+.grade-A{color:var(--green)}
+.result-title{
+  font-family:var(--display);font-size:1.8rem;font-weight:700;
+  letter-spacing:-.03em;margin-bottom:1rem;
+}
+.result-verdict{
+  font-family:var(--mono);font-size:.85rem;line-height:1.9;
+  color:#444;max-width:560px;margin:0 auto 2rem;
+}
+.result-grid{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;
+  text-align:left;margin:2rem 0;
+  border-top:1px solid var(--paper2);padding-top:2rem;
+}
+.rg-item .rg-label{font-size:.65rem;letter-spacing:.1em;text-transform:uppercase;color:#888;margin-bottom:.3rem;font-family:var(--mono)}
+.rg-item .rg-val{font-family:var(--display);font-size:1.5rem;font-weight:700;letter-spacing:-.03em}
+
+/* DAILY & GUIDE */
+.daily-wrap,.guide-wrap{max-width:900px;margin:0 auto;padding:4rem 2rem}
+
+.alert-stream{display:flex;flex-direction:column;gap:0;border:2px solid var(--ink);margin-top:2.5rem}
+.alert-item{
+  display:flex;gap:0;border-bottom:1px solid var(--paper2);
+  transition:background .15s;cursor:pointer;
+}
+.alert-item:last-child{border-bottom:none}
+.alert-item:hover{background:var(--paper2)}
+.alert-lvl{
+  width:6px;flex-shrink:0;
+}
+.lvl-1{background:#ffd700}
+.lvl-2{background:#ff9500}
+.lvl-3{background:var(--red)}
+.alert-ico{
+  width:64px;display:flex;align-items:center;justify-content:center;
+  font-size:1.5rem;flex-shrink:0;background:var(--paper);
+  border-right:1px solid var(--paper2);
+}
+.alert-content{padding:1.25rem 1.5rem;flex:1}
+.alert-head{
+  font-family:var(--display);font-size:.9rem;font-weight:700;
+  letter-spacing:-.01em;margin-bottom:.4rem;
+}
+.alert-body-text{font-size:.78rem;line-height:1.8;color:#555}
+.alert-foot{
+  font-family:var(--mono);font-size:.6rem;color:#aaa;
+  letter-spacing:.08em;margin-top:.5rem;text-transform:uppercase;
+}
+.today-pill{
+  background:var(--red);color:#fff;font-size:.55rem;
+  padding:2px 6px;letter-spacing:.1em;text-transform:uppercase;
+  font-family:var(--display);font-weight:700;margin-right:.5rem;
+}
+
+.guide-grid{display:grid;grid-template-columns:1fr 1fr;gap:2rem;margin-top:2.5rem}
+.g-col{}
+.g-col-title{
+  font-family:var(--display);font-size:.7rem;font-weight:700;
+  letter-spacing:.12em;text-transform:uppercase;
+  padding:.75rem 1rem;margin-bottom:.75rem;
+}
+.g-col-title.yes{background:var(--green-light);color:var(--green);border:1px solid rgba(26,122,74,.2)}
+.g-col-title.no{background:var(--red-light);color:var(--red);border:1px solid rgba(192,57,43,.2)}
+.g-item{
+  display:flex;gap:.75rem;padding:.9rem;
+  border:1px solid var(--paper2);background:#fff;
+  margin-bottom:.5rem;transition:all .15s;
+}
+.g-item:hover{border-color:var(--ink);background:var(--paper)}
+.g-item-ico{font-size:1.1rem;flex-shrink:0;margin-top:1px}
+.g-item-txt{}
+.g-item-title{font-family:var(--display);font-size:.75rem;font-weight:700;letter-spacing:-.01em;margin-bottom:.15rem}
+.g-item-sub{font-size:.7rem;color:#777;line-height:1.5;font-family:var(--mono)}
+
+/* SECTION HEADING */
+.sh{
+  font-family:var(--display);font-size:2.2rem;font-weight:900;
+  letter-spacing:-.04em;margin-bottom:.5rem;line-height:1;
+}
+.sd{font-family:var(--mono);font-size:.78rem;color:#666;line-height:1.8;margin-bottom:2rem}
+.stag{
+  font-family:var(--mono);font-size:.6rem;letter-spacing:.2em;
+  text-transform:uppercase;color:var(--red);margin-bottom:.75rem;
+}
+
+/* CHECKIN */
+.checkin-block{border:2px solid var(--ink);padding:2rem;margin-top:3rem;background:#fff}
+.cb-title{font-family:var(--display);font-size:.9rem;font-weight:700;letter-spacing:-.01em;margin-bottom:1.25rem}
+.day-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.day-cell{
+  aspect-ratio:1;border:1.5px solid var(--paper2);
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--mono);font-size:.65rem;color:#aaa;
+  cursor:default;transition:all .15s;
+}
+.day-cell.done{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.day-cell.today{border-color:var(--red);color:var(--red);cursor:pointer}
+.day-cell.today:hover{background:var(--red-light)}
+
+/* RESPONSIVE */
+@media(max-width:640px){
+  .truths{grid-template-columns:1fr}
+  .truth{border-right:none;border-bottom:2px solid var(--ink)}
+  .truth:last-child{border-bottom:none}
+  .guide-grid{grid-template-columns:1fr}
+  .eval-dimensions,.result-grid{grid-template-columns:1fr}
+  h1{font-size:2.2rem}
+  .task-counter{font-size:3rem}
+  .result-grade{font-size:4rem}
+  nav{padding:.75rem 1rem}
+  .nav-tab{padding:.5rem .65rem;font-size:.6rem}
+}
+
+@keyframes fadeIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.page.active>*{animation:fadeIn .4s ease forwards}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">Zihin<span>Gücü</span></div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="nav('home')">Manifest</button>
+    <button class="nav-tab" onclick="nav('task')">Görev</button>
+    <button class="nav-tab" onclick="nav('guide')">Rehber</button>
+    <button class="nav-tab" onclick="nav('daily')">Uyarılar</button>
+  </div>
+</nav>
+
+<!-- ══ HOME ══ -->
+<div class="page active" id="page-home">
+<div class="hero">
+  <div class="overline">Farkındalık Platformu — 2025</div>
+  <h1>Beynin<br><span class="strike">hâlâ</span> <span class="serif">senin</span><br>mi?</h1>
+  <p class="hero-desc">
+    LLM'e her baktığında bir nöral yol körleşiyor.<br>
+    Bu platformda sana gerçek görevler veriyoruz.<br>
+    Cevabını bir AI değerlendiriyor — acımasızca.<br>
+    Sonuç: nerede durduğunu biliyorsun.
+  </p>
+  <div class="hero-cta">
+    <button class="btn btn-primary" onclick="nav('task')">Görevi Al →</button>
+    <button class="btn btn-ghost" onclick="nav('guide')">Rehberi Gör</button>
+  </div>
+</div>
+
+<div class="ticker">
+  <div class="ticker-inner">
+    <span class="tick-item">kullanıcıların <span>%73'ü</span> rutini LLM'e devretti</span>
+    <span class="tick-item">ortalama bekleme toleransı: <span>8 sn</span></span>
+    <span class="tick-item">3 ay sürekli kullanım → kritik eşik</span>
+    <span class="tick-item">önce <span>12 dk</span> kendin dene</span>
+    <span class="tick-item">LLM seni hızlandırır — ama körleştirir</span>
+    <span class="tick-item">şu an hangi soruyu <span>kendin düşünüyorsun?</span></span>
+    <span class="tick-item">kullanıcıların <span>%73'ü</span> rutini LLM'e devretti</span>
+    <span class="tick-item">ortalama bekleme toleransı: <span>8 sn</span></span>
+    <span class="tick-item">3 ay sürekli kullanım → kritik eşik</span>
+    <span class="tick-item">önce <span>12 dk</span> kendin dene</span>
+    <span class="tick-item">LLM seni hızlandırır — ama körleştirir</span>
+    <span class="tick-item">şu an hangi soruyu <span>kendin düşünüyorsun?</span></span>
+  </div>
+</div>
+
+<div class="hero" style="padding-top:0">
+  <div class="truths">
+    <div class="truth">
+      <div class="truth-num">01</div>
+      <div class="truth-text">LLM sana cevap verir, <strong>ama soruyu sormayı unutturacak.</strong> Problem tanımlama kası en önce körelir.</div>
+    </div>
+    <div class="truth">
+      <div class="truth-num">02</div>
+      <div class="truth-text">Çalışan kod üretmek ≠ programlama bilmek. <strong>Debugging ve mimari karar</strong> senin olmazsa operatörsün, mühendis değil.</div>
+    </div>
+    <div class="truth">
+      <div class="truth-num">03</div>
+      <div class="truth-text">Yaratıcılık <strong>zorlukla büyür.</strong> LLM zorluğu soyarsa, büyüme de durur. Hız kazanırsın, derinliği kaybedersin.</div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ══ GÖREV ══ -->
+<div class="page" id="page-task">
+<div class="task-wrap">
+  <div id="task-screen">
+    <div class="task-header">
+      <div class="task-meta">
+        <div class="task-counter" id="task-counter">01</div>
+        <div class="task-title" id="task-title">Görev Yükleniyor...</div>
+        <div class="task-sub" id="task-sub"></div>
+      </div>
+      <div class="timer-box">
+        <div class="timer-label">Süre</div>
+        <div class="timer-val" id="timer-display">--:--</div>
+      </div>
+    </div>
+
+    <div class="task-card">
+      <div class="task-card-header">
+        <div class="task-icon" id="task-icon">🧠</div>
+        <div>
+          <div class="task-prompt" id="task-prompt"></div>
+          <div class="task-hint" id="task-hint"></div>
+        </div>
+      </div>
+      <div class="task-card-body">
+        <textarea id="task-input" placeholder="LLM'e bakmadan yaz. Düşün. Zorlan. Bu his normal."></textarea>
+        <div class="char-count"><span id="char-num">0</span> karakter</div>
+        <div class="submit-row">
+          <button class="skip-btn" onclick="skipTask()">Bu görevi atla</button>
+          <button class="btn btn-primary" onclick="submitTask()">AI'a Değerlendir →</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="eval-wrap" id="eval-box">
+      <div class="loading-eval" id="eval-loading">
+        <div class="loading-dots"><span></span><span></span><span></span></div>
+        <span>Değerlendiriliyor — sert olacak.</span>
+      </div>
+      <div id="eval-content" style="display:none">
+        <div class="eval-header">
+          <div class="eval-score-big" id="eval-score">0</div>
+          <div class="eval-label">
+            <small>Değerlendirme</small>
+            <span id="eval-verdict-title">—</span>
+          </div>
+        </div>
+        <div class="eval-text" id="eval-text"></div>
+        <div class="eval-dimensions">
+          <div class="dim">
+            <div class="dim-name">Özgünlük</div>
+            <div class="dim-bar"><div class="dim-fill" id="dim-orig"></div></div>
+            <div class="dim-val" id="dim-orig-val">—</div>
+          </div>
+          <div class="dim">
+            <div class="dim-name">Derinlik</div>
+            <div class="dim-bar"><div class="dim-fill" id="dim-depth"></div></div>
+            <div class="dim-val" id="dim-depth-val">—</div>
+          </div>
+          <div class="dim">
+            <div class="dim-name">LLM Kokusu</div>
+            <div class="dim-bar"><div class="dim-fill" id="dim-llm"></div></div>
+            <div class="dim-val" id="dim-llm-val">—</div>
+          </div>
+        </div>
+        <div style="margin-top:1.5rem;display:flex;gap:1rem;flex-wrap:wrap">
+          <button class="btn btn-primary" onclick="nextTask()" style="font-size:.65rem">Sonraki Görev →</button>
+          <button class="btn btn-ghost" onclick="showFinalResult()" style="font-size:.65rem;border-color:rgba(245,240,232,.3);color:rgba(245,240,232,.7)">Sonucu Gör</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="result-wrap" id="result-screen">
+    <div class="result-grade" id="result-grade">B</div>
+    <div class="result-title" id="result-title">—</div>
+    <div class="result-verdict" id="result-verdict">—</div>
+    <div class="result-grid">
+      <div class="rg-item">
+        <div class="rg-label">Ortalama Skor</div>
+        <div class="rg-val" id="rg-avg">—</div>
+      </div>
+      <div class="rg-item">
+        <div class="rg-label">Tamamlanan</div>
+        <div class="rg-val" id="rg-done">—</div>
+      </div>
+      <div class="rg-item">
+        <div class="rg-label">En Güçlü Alan</div>
+        <div class="rg-val" id="rg-best">—</div>
+      </div>
+    </div>
+    <button class="btn btn-primary" onclick="restartTasks()" style="margin-top:1rem">Yeniden Başla</button>
+  </div>
+</div>
+</div>
+
+<!-- ══ REHBER ══ -->
+<div class="page" id="page-guide">
+<div class="guide-wrap">
+  <div class="stag">// Kullanım Rehberi</div>
+  <div class="sh">Ne zaman sor,<br>ne zaman düşün?</div>
+  <div class="sd">Her soruda LLM'e bakmak seni güçlendirmiyor. Zayıflatıyor.<br>Sınır bulanıklaştıkça fark etmek zorlaşıyor — işte harita.</div>
+
+  <div class="guide-grid">
+    <div class="g-col">
+      <div class="g-col-title yes">✓ &nbsp;LLM'e başvur</div>
+      <div class="g-item"><div class="g-item-ico">🔍</div><div class="g-item-txt"><div class="g-item-title">Bilgi & araştırma</div><div class="g-item-sub">Kaynak toplama, özet, hızlı bağlam</div></div></div>
+      <div class="g-item"><div class="g-item-ico">🐛</div><div class="g-item-txt"><div class="g-item-title">Kod hata ayıklama</div><div class="g-item-sub">Syntax hataları, boilerplate, API dokümantasyon</div></div></div>
+      <div class="g-item"><div class="g-item-ico">🌍</div><div class="g-item-txt"><div class="g-item-title">Çeviri & ton düzeltme</div><div class="g-item-sub">Dil bariyeri, resmiyet ayarlama</div></div></div>
+      <div class="g-item"><div class="g-item-ico">📋</div><div class="g-item-txt"><div class="g-item-title">Format & şablon</div><div class="g-item-sub">Standart belgeler, tekrarlayan yapılar</div></div></div>
+      <div class="g-item"><div class="g-item-ico">🧪</div><div class="g-item-txt"><div class="g-item-title">Kendi fikrini test et</div><div class="g-item-sub">Karşı argüman üret, boşluk bul</div></div></div>
+    </div>
+    <div class="g-col">
+      <div class="g-col-title no">✗ &nbsp;Kendin düşün</div>
+      <div class="g-item"><div class="g-item-ico">💡</div><div class="g-item-txt"><div class="g-item-title">Orijinal fikir üretimi</div><div class="g-item-sub">İlk konsept, vizyon, yaratıcı brief</div></div></div>
+      <div class="g-item"><div class="g-item-ico">🎨</div><div class="g-item-txt"><div class="g-item-title">Kişisel ses & üslup</div><div class="g-item-sub">Kimliğin sana ait olmalı — LLM klonlar</div></div></div>
+      <div class="g-item"><div class="g-item-ico">❤️</div><div class="g-item-txt"><div class="g-item-title">İlişki & empati kararları</div><div class="g-item-sub">İnsan bağlantısı LLM'e devredilemez</div></div></div>
+      <div class="g-item"><div class="g-item-ico">🧩</div><div class="g-item-txt"><div class="g-item-title">Problem tanımlama</div><div class="g-item-sub">Doğru soruyu bulmak — en kritik kas</div></div></div>
+      <div class="g-item"><div class="g-item-ico">📖</div><div class="g-item-txt"><div class="g-item-title">Öğrenme süreci</div><div class="g-item-sub">Zorlanmadan anlayış olmaz, özet yetmez</div></div></div>
+    </div>
+  </div>
+
+  <div style="margin-top:3.5rem">
+    <div class="stag">// Kural: 12 Dakika</div>
+    <div class="sh" style="font-size:1.6rem">Önce kendin dene.<br>Sonra sor.</div>
+    <p style="font-family:var(--mono);font-size:.8rem;line-height:1.9;color:#555;max-width:560px;margin-top:1rem;border-left:2px solid var(--red);padding-left:1.25rem">
+      Her problemde minimum 12 dakika kendi başına uğraş. Bu süre kısa görünür — ama nöral yollar bu zorlanmayla güçlenir. Hemen LLM'e bakmak sonucu hızlandırır, seni yavaşlatır. Spor salonunda biri senin için ağırlık kaldırırsa sen güçlenmezsin.
+    </p>
+  </div>
+</div>
+</div>
+
+<!-- ══ DAILY ══ -->
+<div class="page" id="page-daily">
+<div class="daily-wrap">
+  <div class="stag">// Günlük Uyarı Akışı</div>
+  <div class="sh">Her gün<br>bir uyarı.</div>
+  <div class="sd">Farkında olmak birinci adım. Uyarıları oku — sonra karar ver.</div>
+
+  <div class="alert-stream" id="alert-stream"></div>
+
+  <div class="checkin-block">
+    <div class="cb-title">📅 Bu Ay — LLM'siz Düşünme Seansları</div>
+    <div class="day-grid" id="day-grid"></div>
+    <p style="font-family:var(--mono);font-size:.7rem;color:#888;margin-top:1rem;line-height:1.7">Bugünkü kutuya tıkla: en az 30 dk LLM'siz bir problem üzerinde çalıştıysan işaretle.</p>
+  </div>
+</div>
+</div>
+
+<script>
+// ══════════════════════════════
+// NAVIGATION
+// ══════════════════════════════
+const PAGES={home:'page-home',task:'page-task',guide:'page-guide',daily:'page-daily'};
+const TAB_ORDER=['home','task','guide','daily'];
+function nav(id){
+  Object.values(PAGES).forEach(p=>document.getElementById(p).classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById(PAGES[id]).classList.add('active');
+  document.querySelectorAll('.nav-tab')[TAB_ORDER.indexOf(id)].classList.add('active');
+  if(id==='task'&&currentTaskIdx===0)initTask();
+  if(id==='daily')renderDaily();
+}
+
+// ══════════════════════════════
+// TASKS DATA
+// ══════════════════════════════
+const TASKS=[
+  {
+    icon:'✍️',
+    title:'Anında Metafor',
+    sub:'Yaratıcı düşünce testi — 3 dakika',
+    prompt:'Şu anda hissettiğin duygu durumunu bir HİÇ kullanılmamış metaforla anlat. "Sanki..." ile başla. Klişe yasak.',
+    hint:'Örnek klişeler (bunları KULLANMA): deniz, fırtına, ışık, uçmak, hapishane. Bambaşka bir şey bul.',
+    timerSec:180,
+    evalContext:'Metafor özgünlüğü, klişeden kaçınma, duygusal netlik ve yaratıcılık değerlendir. Özellikle kullanılan imgenin ne kadar alışılmadık olduğuna bak. Eğer yaygın bir metafor veya "sanki" olmadan yazmışsa kıyasıza eleştir.'
+  },
+  {
+    icon:'🔧',
+    title:'Ters Mühendislik',
+    sub:'Problem çözme — 5 dakika',
+    prompt:'Günlük hayatında seni en çok sinir eden küçük bir problemi al. Şimdi bu problemi çözmek için 3 farklı yaklaşım yaz — bunlardan biri kesinlikle absürd veya saçma olmalı.',
+    hint:'Absürd fikir bazen en yaratıcı çözümün tohumudur. Mantıklı görünmeye çalışma.',
+    timerSec:300,
+    evalContext:'Problem tanımının netliğini, 3 yaklaşımın birbirinden farklılığını ve absürd fikrin gerçekten yaratıcı olup olmadığını değerlendir. Absürd fikir gerçekten absürd mü yoksa sadece "biraz farklı" mı? Sert ol.'
+  },
+  {
+    icon:'👁️',
+    title:'Gözlem Kasını Test Et',
+    sub:'Dikkat ve farkındalık — 4 dakika',
+    prompt:'Şu an bulunduğun mekânı tarif et — ama sadece SESLER ve KOKULAR kullanarak. Görsel hiçbir şey yazma. Sadece duydukların ve kokladıkların.',
+    hint:'Görsel otomatik gelir. Diğer duyular egzersiz gerektirir. Bu farkı yaşa.',
+    timerSec:240,
+    evalContext:'Gerçekten görsel ifade kullanmaktan kaçınmış mı? Sesler ve kokuların ne kadar özgün ve spesifik tanımlandığını değerlendir. "Sessizlik" gibi non-cevap varsa sert eleştir. Detay zenginliğine bak.'
+  },
+  {
+    icon:'🤔',
+    title:'Fikrini Çürüt',
+    sub:'Eleştirel düşünce — 5 dakika',
+    prompt:'Hayatında "kesinlikle doğru" diye inandığın bir şeyi yaz. Sonra o inancın YANLIŞ olabileceğine dair en güçlü 2 argümanı kendin üret.',
+    hint:'Gerçekten inandığın bir şeyi seç — küçük ve risksiz bir şeyi değil. Asıl inanç sınanır.',
+    timerSec:300,
+    evalContext:'Seçilen inancın gerçekten önemli/köklü olup olmadığını, karşı argümanların yüzeysel mi yoksa gerçekten güçlü mü olduğunu değerlendir. "Belki hata yaparım" gibi genel geçer kaçışlar varsa eleştir. Spesifik argüman ister.'
+  },
+  {
+    icon:'🌀',
+    title:'Kısıtlı Yaratıcılık',
+    sub:'Yaratıcı kısıt testi — 4 dakika',
+    prompt:'"Hız" konusunda tam olarak 6 cümle yaz. Her cümle farklı bir duyguyu ifade etmeli. Tekrar eden duygu yasak.',
+    hint:'Kısıt yaratıcılığı öldürmez — keskinleştirir. Kafayı tak, çalış.',
+    timerSec:240,
+    evalContext:'Tam 6 cümle mi var? Her cümle gerçekten farklı bir duygu mu taşıyor? Duygular arasında gerçek çeşitlilik var mı? Klişe ifadeler var mı? Duyguların hız temasıyla organik bağı kurulmuş mu? Sayıyı ve çeşitliliği sert biçimde kontrol et.'
+  }
+];
+
+// ══════════════════════════════
+// TASK STATE
+// ══════════════════════════════
+let currentTaskIdx=0;
+let timerInterval=null;
+let timerLeft=0;
+let scores=[];
+let taskStartTime=null;
+
+function initTask(){
+  currentTaskIdx=0;scores=[];
+  document.getElementById('task-screen').style.display='block';
+  document.getElementById('result-screen').classList.remove('visible');
+  renderTask();
+}
+
+function renderTask(){
+  const t=TASKS[currentTaskIdx];
+  document.getElementById('task-counter').textContent=String(currentTaskIdx+1).padStart(2,'0');
+  document.getElementById('task-title').textContent=t.title;
+  document.getElementById('task-sub').textContent=t.sub;
+  document.getElementById('task-icon').textContent=t.icon;
+  document.getElementById('task-prompt').textContent=t.prompt;
+  document.getElementById('task-hint').textContent='💡 '+t.hint;
+  document.getElementById('task-input').value='';
+  document.getElementById('char-num').textContent='0';
+  document.getElementById('eval-box').classList.remove('visible');
+  document.getElementById('eval-content').style.display='none';
+  document.getElementById('eval-loading').style.display='flex';
+
+  startTimer(t.timerSec);
+  taskStartTime=Date.now();
+}
+
+document.getElementById('task-input').addEventListener('input',function(){
+  document.getElementById('char-num').textContent=this.value.length;
+});
+
+function startTimer(sec){
+  clearInterval(timerInterval);
+  timerLeft=sec;
+  updateTimerDisplay();
+  timerInterval=setInterval(()=>{
+    timerLeft--;
+    updateTimerDisplay();
+    if(timerLeft<=0){clearInterval(timerInterval);document.getElementById('timer-display').style.color='#ff6b5b'}
+  },1000);
+}
+
+function updateTimerDisplay(){
+  const m=Math.floor(timerLeft/60);
+  const s=timerLeft%60;
+  document.getElementById('timer-display').textContent=`${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+  document.getElementById('timer-display').style.color=timerLeft<30?'#ff6b5b':'#ff6b5b';
+}
+
+async function submitTask(){
+  const answer=document.getElementById('task-input').value.trim();
+  if(answer.length<20){
+    document.getElementById('task-input').style.borderColor='var(--red)';
+    setTimeout(()=>document.getElementById('task-input').style.borderColor='',1500);
+    return;
+  }
+  clearInterval(timerInterval);
+  const elapsed=Math.round((Date.now()-taskStartTime)/1000);
+  const t=TASKS[currentTaskIdx];
+
+  document.getElementById('eval-box').classList.add('visible');
+  document.getElementById('eval-loading').style.display='flex';
+  document.getElementById('eval-content').style.display='none';
+
+  const prompt=`Sen bir yaratıcılık ve bağımsız düşünme uzmanısın. Kullanıcının LLM bağımlılığını ve özgün düşünme kapasitesini ölçüyorsun.
+
+GÖREV: ${t.prompt}
+KONTEKST: ${t.evalContext}
+KULLANICININ CEVABI: ${answer}
+GEÇEN SÜRE: ${elapsed} saniye (önerilen süre: ${t.timerSec} saniye)
+
+Şu formatta JSON döndür (başka hiçbir şey yazma, markdown yok):
+{
+  "score": <0-100 arası tam sayı>,
+  "verdict": "<10 kelime max, sert ve dürüst başlık>",
+  "evaluation": "<2-3 cümle, provokatif ve dürüst değerlendirme. Klişe varsa söyle, özgünlük varsa teslim ol. Türkçe.>",
+  "originality": <0-100>,
+  "depth": <0-100>,
+  "llm_smell": <0-100 — cevap LLM tarafından yazılmış gibi görünüyor mu? klişe, jenerik, yüzeysel ise yüksek>
+}`;
+
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:1000,
+        messages:[{role:'user',content:prompt}]
+      })
+    });
+    const data=await res.json();
+    const raw=data.content.find(b=>b.type==='text')?.text||'{}';
+    const clean=raw.replace(/```json|```/g,'').trim();
+    const ev=JSON.parse(clean);
+
+    scores.push({score:ev.score,orig:ev.originality,depth:ev.depth,llm:ev.llm_smell});
+
+    // render
+    document.getElementById('eval-loading').style.display='none';
+    document.getElementById('eval-content').style.display='block';
+
+    const sc=ev.score;
+    const scEl=document.getElementById('eval-score');
+    scEl.textContent=sc;
+    scEl.className='eval-score-big '+(sc<40?'low':sc<70?'mid':'high');
+    document.getElementById('eval-verdict-title').textContent=ev.verdict;
+    document.getElementById('eval-text').textContent=ev.evaluation;
+
+    setDim('orig',ev.originality);
+    setDim('depth',ev.depth);
+    setDim('llm',ev.llm_smell,true);
+
+  }catch(e){
+    document.getElementById('eval-loading').style.display='none';
+    document.getElementById('eval-content').style.display='block';
+    document.getElementById('eval-score').textContent='—';
+    document.getElementById('eval-verdict-title').textContent='Bağlantı hatası';
+    document.getElementById('eval-text').textContent='API\'ye ulaşılamadı. İnternet bağlantını kontrol et veya tekrar dene.';
+    scores.push({score:50,orig:50,depth:50,llm:50});
+  }
+}
+
+function setDim(key,val,invert=false){
+  const fill=document.getElementById('dim-'+key);
+  const valEl=document.getElementById('dim-'+key+'-val');
+  fill.style.width=val+'%';
+  fill.className='dim-fill '+(val<40?'low':val<70?'mid':'high');
+  valEl.textContent=val+'/100';
+}
+
+function nextTask(){
+  currentTaskIdx++;
+  if(currentTaskIdx>=TASKS.length){showFinalResult();return;}
+  renderTask();
+  document.getElementById('eval-box').classList.remove('visible');
+}
+
+function skipTask(){
+  scores.push({score:20,orig:20,depth:20,llm:80});
+  nextTask();
+}
+
+function showFinalResult(){
+  if(scores.length===0)return;
+  const avg=Math.round(scores.reduce((a,b)=>a+b.score,0)/scores.length);
+  const avgOrig=Math.round(scores.reduce((a,b)=>a+b.orig,0)/scores.length);
+  const avgDepth=Math.round(scores.reduce((a,b)=>a+b.depth,0)/scores.length);
+
+  let grade,cls,title,verdict;
+  if(avg<30){grade='F';cls='grade-F';title='Dijital Protez Vakası';verdict='Beynin LLM olmadan çalışmıyor. Bu test sana ayna tuttu — bakabildin mi? Özgün düşünce neredeyse yok. Acil farkındalık gerekiyor.'}
+  else if(avg<55){grade='C';cls='grade-C';title='Ortalama Kullanıcı';verdict='LLM\'e bağımlısın ama farkındasın. Bu fark önemli. Haftada 3 gün LLM\'siz problem çözme seansı yap. Kas hafızası var — geri kazanılabilir.'}
+  else if(avg<75){grade='B';cls='grade-B';title='Dengeli Kullanıcı';verdict='LLM\'i araç olarak kullanıyorsun, kulaç değil. Özgün düşüncen var ama körelme başlıyor. Bilinçli kullan — bu farkındalık seni korur.'}
+  else{grade='A';cls='grade-A';title='Bağımsız Zihin';verdict='LLM\'den bağımsız özgün düşünce kapasiten güçlü. Ama dikkat: bu skor değişebilir. Körlenme fark ettirmeden gelir. Bu testi kaydet, 3 ayda bir tekrar et.'}
+
+  document.getElementById('task-screen').style.display='none';
+  const rs=document.getElementById('result-screen');
+  rs.classList.add('visible');
+  document.getElementById('result-grade').textContent=grade;
+  document.getElementById('result-grade').className='result-grade '+cls;
+  document.getElementById('result-title').textContent=title;
+  document.getElementById('result-verdict').textContent=verdict;
+  document.getElementById('rg-avg').textContent=avg+'/100';
+  document.getElementById('rg-done').textContent=scores.length+'/'+TASKS.length;
+  document.getElementById('rg-best').textContent=avgOrig>avgDepth?'Özgünlük':'Derinlik';
+}
+
+function restartTasks(){
+  initTask();
+  document.getElementById('result-screen').classList.remove('visible');
+  document.getElementById('task-screen').style.display='block';
+}
+
+// ══════════════════════════════
+// DAILY ALERTS
+// ══════════════════════════════
+const ALERTS=[
+  {level:3,icon:'🧠',head:'Bugün bir problemi LLM\'e sormadan çöz',body:'Aklına gelen ilk soruyu LLM\'e atmadan önce 12 dakika kendin uğraş. Bu süre kısa ama beyin için kritik. Sonuç önemli değil — süreç önemli.',tag:'Kritik'},
+  {level:1,icon:'✏️',head:'El yazısıyla bir şey yaz',body:'Bugün bir e-posta, fikir veya düşünce parçasını bizzat yaz. LLM\'e yazdırma. Kendi sesin hatalarıyla bile olsa sana aittir.',tag:'Hafif'},
+  {level:2,icon:'🔴',head:'Son 7 günde kaç kez kendin denedin?',body:'LLM\'e sormadan önce kaç kez 5 dakika bizzat çalıştın? 3\'ten azsa alarm — düşünme kası paslanıyor.',tag:'Orta'},
+  {level:3,icon:'⚠️',head:'LLM\'in cevabını sorguladın mı?',body:'Son aldığın LLM cevabını eleştirdin mi? Körü körüne kabul eleştirel düşünceyi öldürür. "Neden? Alternatifi ne?" diye sor.',tag:'Kritik'},
+  {level:1,icon:'🎨',head:'Tamamen senin olan bir şey yarat',body:'Bir çizim, şiir, fikir. LLM\'e başlatma. İlk fikir senden gelsin. Yaratıcılık kullanılmadığında körleşir.',tag:'Hafif'},
+  {level:2,icon:'💬',head:'Bir insanla gerçekten konuş',body:'Bugün bir konuyu LLM ile değil, bir insan ile tartış. Beklenmedik tepkiler, duygusal yankılar — bunlar gerçek düşünceyi besler.',tag:'Orta'},
+  {level:3,icon:'🧩',head:'Bağımlılık testi: 1 gün LLM kullanma',body:'Yarın tek bir gün boyunca hiç LLM kullanmadan geç. Ne kadar rahatsız hissedersen o kadar bağımlısın. Rahatsızlık farkındalığın ta kendisi.',tag:'Kritik'},
+];
+
+function renderDaily(){
+  const stream=document.getElementById('alert-stream');
+  stream.innerHTML='';
+  const dayIdx=Math.floor((new Date()-(new Date(new Date().getFullYear(),0,0)))/86400000)%ALERTS.length;
+
+  ALERTS.forEach((a,i)=>{
+    const isToday=i===dayIdx;
+    const div=document.createElement('div');
+    div.className='alert-item';
+    div.innerHTML=`
+      <div class="alert-lvl lvl-${a.level}"></div>
+      <div class="alert-ico">${a.icon}</div>
+      <div class="alert-content">
+        <div class="alert-head">${isToday?'<span class="today-pill">BUGÜN</span>':''}${a.head}</div>
+        <div class="alert-body-text">${a.body}</div>
+        <div class="alert-foot">${['','🟡 Hafif','🟠 Orta','🔴 Kritik'][a.level]} &nbsp;·&nbsp; ${a.tag}</div>
+      </div>`;
+    stream.appendChild(div);
+  });
+
+  renderCheckin();
+}
+
+function renderCheckin(){
+  const grid=document.getElementById('day-grid');
+  if(!grid)return;
+  grid.innerHTML='';
+  const now=new Date();
+  const days=new Date(now.getFullYear(),now.getMonth()+1,0).getDate();
+  const today=now.getDate();
+  const data=JSON.parse(localStorage.getItem('zg2_checkin')||'{}');
+  const key=`${now.getFullYear()}-${now.getMonth()}`;
+
+  for(let d=1;d<=days;d++){
+    const k=`${key}-${d}`;
+    const div=document.createElement('div');
+    div.className='day-cell'+(data[k]?' done':'')+(d===today?' today':'');
+    div.textContent=d;
+    if(d===today){
+      div.onclick=()=>{
+        data[k]=!data[k];
+        localStorage.setItem('zg2_checkin',JSON.stringify(data));
+        renderCheckin();
+      };
+    }
+    grid.appendChild(div);
+  }
+}
+
+// INIT
+renderDaily();
+</script>
+</body>
+</html>
