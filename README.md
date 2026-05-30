@@ -91,11 +91,6 @@ Think yourself through:
 
 ---
 
-## License
-
-MIT — use it, fork it, break it, improve it.
-
----
 ---
 
 # Türkçe
@@ -189,6 +184,4 @@ Kendin düşün:
 
 ---
 
-## Lisans
 
-MIT — kullan, fork'la, kır, geliştir.
