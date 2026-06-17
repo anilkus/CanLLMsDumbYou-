@@ -160,7 +160,7 @@ Hepsi bu. npm install yok. Build yok. Tek dosya.
 
 ## Tasarım Felsefesi
 
-Estetik kasıtlı olarak rahatsız edici — monospace yazı tipi, ham kenarlar, scanline doku, kırmızı vurgu. Bir wellness uygulaması gibi değil, bir tanı terminali gibi hissettirmeli. Rahatsızlık kasıtlı. AI değerlendirmelerinin tonu da öyle.
+Estetik kasıtlı olarak rahatsız edici ,monospace yazı tipi, ham kenarlar, scanline doku, kırmızı vurgu. Bir wellness uygulaması gibi değil, bir tanı terminali gibi hissettirmeli. Rahatsızlık kasıtlı. AI değerlendirmelerinin tonu da öyle.
 
 Sonuç acıtıyorsa — iyi. Zaten amacı bu.
 
@@ -168,7 +168,7 @@ Sonuç acıtıyorsa — iyi. Zaten amacı bu.
 
 ## 12 Dakika Kuralı
 
-LLM'e sormadan önce en az 12 dakika kendin uğraş. Bu AI karşıtlığı değil — kasını canlı tutmak. Spor salonunda biri senin adına ağırlık kaldırırsa sen güçlenmezsin.
+LLM'e sormadan önce en az 12 dakika kendin uğraş. Bu AI karşıtlığı değil, beyni canlı tutmak. Spor salonunda biri senin adına ağırlık kaldırırsa sen güçlenmezsin.
 
 LLM'e başvur:
 - Araştırma, kaynak, boilerplate
