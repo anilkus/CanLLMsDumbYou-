@@ -6,7 +6,7 @@
 
 ## English
 
-Does leaning on AI make your own thinking weaker? This awareness project gives you creative tasks to solve with your own head.
+Does leaning on AI make your own thinking weaker? This awareness project gives you creative tasks to solve with your own head, in Turkish or English.
 
 **Features**
 

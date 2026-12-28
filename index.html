@@ -382,6 +382,7 @@ textarea::placeholder{color:#aaa;font-style:italic}
 
 @keyframes fadeIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
 .page.active>*{animation:fadeIn .4s ease forwards}
+@media(max-width:620px){.nav-tab{padding-left:.5rem!important;padding-right:.5rem!important;font-size:.56rem!important;letter-spacing:.02em!important}nav{padding-left:.8rem!important;padding-right:.4rem!important}}
 </style>
 </head>
 <body>
@@ -393,6 +394,7 @@ textarea::placeholder{color:#aaa;font-style:italic}
     <button class="nav-tab" onclick="nav('task')">Görev</button>
     <button class="nav-tab" onclick="nav('guide')">Rehber</button>
     <button class="nav-tab" onclick="nav('daily')">Uyarılar</button>
+    <button class="nav-tab" id="dil" onclick="dilDegis()">EN</button>
   </div>
 </nav>
 
@@ -599,6 +601,19 @@ textarea::placeholder{color:#aaa;font-style:italic}
 </div>
 
 <script>
+// Dil seçimi bütün Anıl Apps uygulamalarında ortaktır (?lang=en ya da ?lang=tr ile de açılır)
+const EN=(()=>{const q=new URLSearchParams(location.search).get('lang');let d=q==='en'||q==='tr'?q:null;try{if(d)localStorage.setItem('dil',d);else d=localStorage.getItem('dil')}catch(e){}return(d||((navigator.language||'tr').toLowerCase().startsWith('tr')?'tr':'en'))==='en'})();
+function dilDegis(){try{localStorage.setItem('dil',EN?'tr':'en')}catch(e){}const u=new URL(location.href);u.searchParams.set('lang',EN?'tr':'en');location.href=u.href}
+document.documentElement.lang=EN?'en':'tr';
+const _=(tr,en)=>EN?en:tr;
+const SOZLUK={"ZihinGücü — Beynin Hâlâ Çalışıyor mu?": "CanLLMsDumbYou? Is your brain still working?", "Zihin": "CanLLMs", "Gücü": "DumbYou?", "Manifest": "Manifesto", "Görev": "Tasks", "Rehber": "Guide", "Uyarılar": "Alerts", "Farkındalık Platformu — 2025": "Awareness platform, 2025", "Beynin": "Is your brain", "hâlâ": "still", "senin": "yours?", "mi?": "", "LLM'e her baktığında bir nöral yol körleşiyor.": "Every time you ask an LLM first, you skip a workout.", "Bu platformda sana gerçek görevler veriyoruz.": "Here you get real tasks.", "Cevabını bir AI değerlendiriyor — acımasızca.": "An AI judges your answer, without mercy.", "Sonuç: nerede durduğunu biliyorsun.": "The result: you know where you stand.", "Görevi Al →": "Take the task →", "Rehberi Gör": "See the guide", "kullanıcıların": "most of us", "%73'ü": "already", "rutini LLM'e devretti": "handed the routine to an LLM", "ortalama bekleme toleransı:": "patience before asking:", "8 sn": "seconds", "3 ay sürekli kullanım → kritik eşik": "constant use → time to check yourself", "önce": "first try", "12 dk": "12 minutes", "kendin dene": "on your own", "LLM seni hızlandırır — ama körleştirir": "an LLM makes you faster, and duller", "şu an hangi soruyu": "which question are you", "kendin düşünüyorsun?": "thinking through yourself?", "LLM sana cevap verir,": "An LLM gives you answers,", "ama soruyu sormayı unutturacak.": "but makes you forget how to ask.", "Problem tanımlama kası en önce körelir.": "Defining the problem is the first muscle to go.", "Çalışan kod üretmek ≠ programlama bilmek.": "Producing working code ≠ knowing how to program.", "Debugging ve mimari karar": "If debugging and architecture", "senin olmazsa operatörsün, mühendis değil.": "are not yours, you are an operator, not an engineer.", "Yaratıcılık": "Creativity", "zorlukla büyür.": "grows through difficulty.", "LLM zorluğu soyarsa, büyüme de durur. Hız kazanırsın, derinliği kaybedersin.": "If an LLM removes the difficulty, growth stops too. You gain speed and lose depth.", "Görev Yükleniyor...": "Loading task...", "Süre": "Time", "LLM'e bakmadan yaz. Düşün. Zorlan. Bu his normal.": "Write without looking at an LLM. Think. Struggle. That feeling is normal.", "karakter": "characters", "Cevabın puanlanmak için bir yapay zeka servisine (Groq) gönderilir. İsim ya da özel bilgi yazma.": "Your answer is sent to an AI service (Groq) for scoring. Do not write names or private information.", "Bu görevi atla": "Skip this task", "AI'a Değerlendir →": "Let the AI judge →", "Değerlendiriliyor — sert olacak.": "Judging. It will be harsh.", "Değerlendirme": "Verdict", "Özgünlük": "Originality", "Derinlik": "Depth", "LLM Kokusu": "LLM smell", "Sonraki Görev →": "Next task →", "Sonucu Gör": "See the result", "Ortalama Skor": "Average score", "Tamamlanan": "Completed", "En Güçlü Alan": "Strongest area", "Yeniden Başla": "Start again", "// Kullanım Rehberi": "// User guide", "Ne zaman sor,": "When to ask,", "ne zaman düşün?": "when to think?", "Her soruda LLM'e bakmak seni güçlendirmiyor. Zayıflatıyor.": "Asking an LLM every question does not make you stronger. It makes you weaker.", "Sınır bulanıklaştıkça fark etmek zorlaşıyor — işte harita.": "The blurrier the line, the harder it is to notice. Here is a map.", "✓ LLM'e başvur": "✓ Ask an LLM", "Bilgi & araştırma": "Information & research", "Kaynak toplama, özet, hızlı bağlam": "Gathering sources, summaries, quick context", "Kod hata ayıklama": "Debugging code", "Syntax hataları, boilerplate, API dokümantasyon": "Syntax errors, boilerplate, API docs", "Çeviri & ton düzeltme": "Translation & tone", "Dil bariyeri, resmiyet ayarlama": "Language barriers, level of formality", "Format & şablon": "Format & templates", "Standart belgeler, tekrarlayan yapılar": "Standard documents, repeating structures", "Kendi fikrini test et": "Testing your own idea", "Karşı argüman üret, boşluk bul": "Counter-arguments, finding gaps", "✗ Kendin düşün": "✗ Think for yourself", "Orijinal fikir üretimi": "Original ideas", "İlk konsept, vizyon, yaratıcı brief": "First concept, vision, creative brief", "Kişisel ses & üslup": "Personal voice & style", "Kimliğin sana ait olmalı — LLM klonlar": "Your identity should be yours. An LLM clones.", "İlişki & empati kararları": "Relationships & empathy", "İnsan bağlantısı LLM'e devredilemez": "Human connection cannot be handed over", "Problem tanımlama": "Defining the problem", "Doğru soruyu bulmak — en kritik kas": "Finding the right question, the key muscle", "Öğrenme süreci": "Learning", "Zorlanmadan anlayış olmaz, özet yetmez": "No struggle, no understanding. A summary is not enough.", "// Kural: 12 Dakika": "// The 12-minute rule", "Önce kendin dene.": "Try it yourself first.", "Sonra sor.": "Then ask.", "Her problemde minimum 12 dakika kendi başına uğraş. Bu süre kısa görünür — ama nöral yollar bu zorlanmayla güçlenir. Hemen LLM'e bakmak sonucu hızlandırır, seni yavaşlatır. Spor salonunda biri senin için ağırlık kaldırırsa sen güçlenmezsin.": "Spend at least 12 minutes on every problem by yourself. It sounds short, but the struggle is where you learn. Asking an LLM right away speeds up the result and slows you down. If somebody else lifts the weights at the gym, you do not get stronger.", "// Günlük Uyarı Akışı": "// Daily alerts", "Her gün": "Every day", "bir uyarı.": "one alert.", "Farkında olmak birinci adım. Uyarıları oku — sonra karar ver.": "Being aware is the first step. Read the alerts, then decide.", "📅 Bu Ay — LLM'siz Düşünme Seansları": "📅 This month: thinking sessions without an LLM", "Bugünkü kutuya tıkla: en az 30 dk LLM'siz bir problem üzerinde çalıştıysan işaretle.": "Click today's box if you worked on a problem for at least 30 minutes without an LLM."};
+if(EN){ // sayfadaki sabit metinler
+  const w=document.createTreeWalker(document,NodeFilter.SHOW_TEXT);
+  while(w.nextNode()){const n=w.currentNode;if(/SCRIPT|STYLE/.test(n.parentNode.nodeName))continue;const k=n.data.replace(/\s+/g,' ').trim(),v=SOZLUK[k];if(v!=null)n.data=n.data.match(/^\s*/)[0]+v+n.data.match(/\s*$/)[0]}
+  document.querySelectorAll('[placeholder]').forEach(e=>e.placeholder=SOZLUK[e.placeholder]||e.placeholder);
+}
+document.getElementById('dil').textContent=EN?'TR':'EN';
+document.getElementById('dil').title=EN?'Türkçe':'English';
 // ══════════════════════════════
 // NAVIGATION
 // ══════════════════════════════
@@ -663,6 +678,8 @@ const TASKS=[
     evalContext:'Tam 6 cümle mi var? Her cümle gerçekten farklı bir duygu mu taşıyor? Duygular arasında gerçek çeşitlilik var mı? Klişe ifadeler var mı? Duyguların hız temasıyla organik bağı kurulmuş mu? Sayıyı ve çeşitliliği sert biçimde kontrol et.'
   }
 ];
+
+if(EN){const E=[["Instant Metaphor", "Creative thinking, 3 minutes", "Describe how you feel right now with a metaphor that has NEVER been used. Start with \"It is as if...\". No clichés.", "Clichés to avoid: sea, storm, light, flying, prison. Find something completely different."], ["Reverse Engineering", "Problem solving, 5 minutes", "Take a small problem that annoys you every day. Write 3 different ways to solve it. One of them must be absurd.", "An absurd idea is often the seed of the best solution. Do not try to look sensible."], ["Test Your Observation", "Attention and awareness, 4 minutes", "Describe the place you are in right now using only SOUNDS and SMELLS. Nothing visual. Only what you hear and smell.", "Seeing is automatic. The other senses need exercise. Feel the difference."], ["Refute Yourself", "Critical thinking, 5 minutes", "Write something you believe is \"definitely true\". Then come up with the 2 strongest arguments that it might be WRONG.", "Pick something you really believe, not something small and safe."], ["Creativity Under Constraint", "Creative limits, 4 minutes", "Write exactly 6 sentences about \"speed\". Each sentence must express a different emotion. No emotion may repeat.", "Limits do not kill creativity, they sharpen it. Dig in."]];TASKS.forEach((t,i)=>[t.title,t.sub,t.prompt,t.hint]=E[i])}
 
 // ══════════════════════════════
 // TASK STATE
@@ -742,7 +759,7 @@ async function submitTask(){
   const gorevNo=currentTaskIdx;
   try{
     // Puanlama servisi (Kod.gs). API anahtarı sayfada değil, orada durur.
-    const res=await fetch(PUAN_URL,{method:'POST',body:JSON.stringify({gorev:gorevNo,cevap:answer,sure:elapsed})});
+    const res=await fetch(PUAN_URL,{method:'POST',body:JSON.stringify({gorev:gorevNo,cevap:answer,sure:elapsed,dil:EN?'en':'tr'})});
     const ev=await res.json();
     if(ev.hata)throw new Error(ev.hata);
     if(gorevNo!==currentTaskIdx)return;
@@ -751,8 +768,8 @@ async function submitTask(){
       document.getElementById('eval-loading').style.display='none';
       document.getElementById('eval-content').style.display='block';
       document.getElementById('eval-score').textContent='';
-      document.getElementById('eval-verdict-title').textContent='Oyuna bir ara verelim';
-      document.getElementById('eval-text').textContent='Yazdığın şeyi puanlamak istemiyoruz. Bunu gerçekten yaşıyorsan tek başına taşımak zorunda değilsin. Bugün güvendiğin birine ya da bir uzmana anlat. Kendini güvende hissetmiyorsan 112\'yi ara.';
+      document.getElementById('eval-verdict-title').textContent=_('Oyuna bir ara verelim','Let us pause the game');
+      document.getElementById('eval-text').textContent=_('Yazdığın şeyi puanlamak istemiyoruz. Bunu gerçekten yaşıyorsan tek başına taşımak zorunda değilsin. Bugün güvendiğin birine ya da bir uzmana anlat. Kendini güvende hissetmiyorsan 112\'yi ara.','We do not want to score what you wrote. If you are really going through this, you do not have to carry it alone. Talk to someone you trust or a professional today. If you do not feel safe, call your local emergency number.');
       ['orig','depth','llm'].forEach(k=>{document.getElementById('dim-'+k).style.width='0';document.getElementById('dim-'+k+'-val').textContent='—'});
       return;
     }
@@ -780,8 +797,8 @@ async function submitTask(){
     const sinir=e.message==='sinir';
     document.getElementById('eval-score').textContent='—';
     document.getElementById('eval-score').className='eval-score-big';
-    document.getElementById('eval-verdict-title').textContent=sinir?'Hakem bugünlük yoruldu':'Hakeme ulaşılamadı';
-    document.getElementById('eval-text').textContent=sinir?'Günlük değerlendirme sınırı doldu ya da çok kişi aynı anda gönderdi. Birazdan ya da yarın tekrar dene. Bu görev puanına sayılmadı.':'Cevabın değerlendirilemedi. Tekrar gönderebilir ya da sonraki göreve geçebilirsin. Bu görev puanına sayılmadı.';
+    document.getElementById('eval-verdict-title').textContent=sinir?_('Hakem bugünlük yoruldu','The judge is tired for today'):_('Hakeme ulaşılamadı','Could not reach the judge');
+    document.getElementById('eval-text').textContent=sinir?_('Günlük değerlendirme sınırı doldu ya da çok kişi aynı anda gönderdi. Birazdan ya da yarın tekrar dene. Bu görev puanına sayılmadı.','The daily limit is used up, or many people sent answers at once. Try again in a moment or tomorrow. This task was not counted.'):_('Cevabın değerlendirilemedi. Tekrar gönderebilir ya da sonraki göreve geçebilirsin. Bu görev puanına sayılmadı.','Your answer could not be judged. Send it again or go on to the next task. This task was not counted.');
     ['orig','depth','llm'].forEach(k=>{document.getElementById('dim-'+k).style.width='0';document.getElementById('dim-'+k+'-val').textContent='—'});
   }finally{
     gonder.disabled=false;
@@ -810,7 +827,7 @@ function skipTask(){
 
 function alertYok(){ // hiçbir görev puanlanamadıysa başa dön
   initTask();
-  document.getElementById('task-sub').textContent='Hiçbir görev puanlanamadı, sonuç çıkmadı. Baştan deneyebilirsin.';
+  document.getElementById('task-sub').textContent=_('Hiçbir görev puanlanamadı, sonuç çıkmadı. Baştan deneyebilirsin.','No task could be scored, so there is no result. You can start again.');
 }
 
 function showFinalResult(){
@@ -825,6 +842,7 @@ function showFinalResult(){
   else if(avg<75){grade='B';cls='grade-B';title='Dengeli Kullanıcı';verdict='LLM\'i araç olarak kullanıyorsun, kulaç değil. Özgün düşüncen var ama körelme başlıyor. Bilinçli kullan — bu farkındalık seni korur.'}
   else{grade='A';cls='grade-A';title='Bağımsız Zihin';verdict='LLM\'den bağımsız özgün düşünce kapasiten güçlü. Ama dikkat: bu skor değişebilir. Körlenme fark ettirmeden gelir. Bu testi kaydet, 3 ayda bir tekrar et.'}
 
+  if(EN)[title,verdict]={F:['Digital Prosthesis Case','Your answers show very little of your own thinking. This test held up a mirror. Start with small tasks and no LLM.'],C:['Average User','You lean on LLMs, but you know it. That matters. Solve problems without one three days a week. The muscle comes back.'],B:['Balanced User','You use LLMs as a tool. Your own thinking is there. Use them on purpose, that awareness protects you.'],A:['Independent Mind','Your original thinking is strong. Careful, it can fade without you noticing. Repeat this test every 3 months.']}[grade];
   document.getElementById('task-screen').style.display='none';
   const rs=document.getElementById('result-screen');
   rs.classList.add('visible');
@@ -834,7 +852,7 @@ function showFinalResult(){
   document.getElementById('result-verdict').textContent=verdict;
   document.getElementById('rg-avg').textContent=avg+'/100';
   document.getElementById('rg-done').textContent=n+'/'+TASKS.length;
-  document.getElementById('rg-best').textContent=avgOrig>avgDepth?'Özgünlük':'Derinlik';
+  document.getElementById('rg-best').textContent=avgOrig>avgDepth?_('Özgünlük','Originality'):_('Derinlik','Depth');
 }
 
 function restartTasks(){
@@ -856,6 +874,8 @@ const ALERTS=[
   {level:3,icon:'🧩',head:'Bağımlılık testi: 1 gün LLM kullanma',body:'Yarın tek bir gün boyunca hiç LLM kullanmadan geç. Ne kadar rahatsız hissedersen o kadar bağımlısın. Rahatsızlık farkındalığın ta kendisi.',tag:'Kritik'},
 ];
 
+if(EN){const E=[["Solve one problem today without asking an LLM", "Before you send your first question to an LLM, spend 12 minutes on it yourself. The result does not matter, the process does."], ["Write something by hand", "Write an e-mail, an idea or a thought yourself today. Your own voice is yours, mistakes included."], ["How often did you try first in the last 7 days?", "How many times did you work for 5 minutes before asking? Fewer than 3 is a warning sign."], ["Did you question the answer?", "Did you criticise the last answer an LLM gave you? Ask \"Why? What is the alternative?\""], ["Make something that is entirely yours", "A drawing, a poem, an idea. Do not let an LLM start it. The first idea should come from you."], ["Really talk to a person", "Discuss something with a human today, not an LLM. Unexpected reactions feed real thinking."], ["Dependency test: one day without an LLM", "Go through one whole day tomorrow without any LLM. Notice how uncomfortable it feels, and when."]];ALERTS.forEach((a,i)=>{[a.head,a.body]=E[i];a.tag={Kritik:'Critical',Orta:'Medium',Hafif:'Light'}[a.tag]})}
+
 function renderDaily(){
   const stream=document.getElementById('alert-stream');
   stream.innerHTML='';
@@ -869,9 +889,9 @@ function renderDaily(){
       <div class="alert-lvl lvl-${a.level}"></div>
       <div class="alert-ico">${a.icon}</div>
       <div class="alert-content">
-        <div class="alert-head">${isToday?'<span class="today-pill">BUGÜN</span>':''}${a.head}</div>
+        <div class="alert-head">${isToday?'<span class="today-pill">'+_('BUGÜN','TODAY')+'</span>':''}${a.head}</div>
         <div class="alert-body-text">${a.body}</div>
-        <div class="alert-foot">${['','🟡 Hafif','🟠 Orta','🔴 Kritik'][a.level]} &nbsp;·&nbsp; ${a.tag}</div>
+        <div class="alert-foot">${_(['','🟡 Hafif','🟠 Orta','🔴 Kritik'],['','🟡 Light','🟠 Medium','🔴 Critical'])[a.level]} &nbsp;·&nbsp; ${a.tag}</div>
       </div>`;
     stream.appendChild(div);
   });
