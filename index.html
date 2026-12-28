@@ -473,11 +473,12 @@ textarea::placeholder{color:#aaa;font-style:italic}
         </div>
       </div>
       <div class="task-card-body">
-        <textarea id="task-input" placeholder="LLM'e bakmadan yaz. Düşün. Zorlan. Bu his normal."></textarea>
+        <textarea id="task-input" placeholder="LLM'e bakmadan yaz. Düşün. Zorlan. Bu his normal." maxlength="2500"></textarea>
         <div class="char-count"><span id="char-num">0</span> karakter</div>
+        <p style="font-family:var(--mono);font-size:.7rem;line-height:1.6;color:#666;margin:.75rem 0">Cevabın puanlanmak için bir yapay zeka servisine (Groq) gönderilir. İsim ya da özel bilgi yazma.</p>
         <div class="submit-row">
           <button class="skip-btn" onclick="skipTask()">Bu görevi atla</button>
-          <button class="btn btn-primary" onclick="submitTask()">AI'a Değerlendir →</button>
+          <button class="btn btn-primary" id="gonder" onclick="submitTask()">AI'a Değerlendir →</button>
         </div>
       </div>
     </div>
@@ -669,7 +670,8 @@ const TASKS=[
 let currentTaskIdx=0;
 let timerInterval=null;
 let timerLeft=0;
-let scores=[];
+let scores=[]; // görev numarasına göre
+const PUAN_URL='https://script.google.com/macros/s/AKfycbznTKnCBItJJmDQgqC8PRVsdJ9gHS9R12K9j9nlK8NY3Bhs-6eei1tN4G283wPN9Nztsw/exec';
 let taskStartTime=null;
 
 function initTask(){
@@ -726,6 +728,9 @@ async function submitTask(){
     setTimeout(()=>document.getElementById('task-input').style.borderColor='',1500);
     return;
   }
+  const gonder=document.getElementById('gonder');
+  if(gonder.disabled)return;
+  gonder.disabled=true;
   clearInterval(timerInterval);
   const elapsed=Math.round((Date.now()-taskStartTime)/1000);
   const t=TASKS[currentTaskIdx];
@@ -734,39 +739,25 @@ async function submitTask(){
   document.getElementById('eval-loading').style.display='flex';
   document.getElementById('eval-content').style.display='none';
 
-  const prompt=`Sen bir yaratıcılık ve bağımsız düşünme uzmanısın. Kullanıcının LLM bağımlılığını ve özgün düşünme kapasitesini ölçüyorsun.
-
-GÖREV: ${t.prompt}
-KONTEKST: ${t.evalContext}
-KULLANICININ CEVABI: ${answer}
-GEÇEN SÜRE: ${elapsed} saniye (önerilen süre: ${t.timerSec} saniye)
-
-Şu formatta JSON döndür (başka hiçbir şey yazma, markdown yok):
-{
-  "score": <0-100 arası tam sayı>,
-  "verdict": "<10 kelime max, sert ve dürüst başlık>",
-  "evaluation": "<2-3 cümle, provokatif ve dürüst değerlendirme. Klişe varsa söyle, özgünlük varsa teslim ol. Türkçe.>",
-  "originality": <0-100>,
-  "depth": <0-100>,
-  "llm_smell": <0-100 — cevap LLM tarafından yazılmış gibi görünüyor mu? klişe, jenerik, yüzeysel ise yüksek>
-}`;
-
+  const gorevNo=currentTaskIdx;
   try{
-    const res=await fetch('https://api.anthropic.com/v1/messages',{
-      method:'POST',
-      headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({
-        model:'claude-sonnet-4-20250514',
-        max_tokens:1000,
-        messages:[{role:'user',content:prompt}]
-      })
-    });
-    const data=await res.json();
-    const raw=data.content.find(b=>b.type==='text')?.text||'{}';
-    const clean=raw.replace(/```json|```/g,'').trim();
-    const ev=JSON.parse(clean);
+    // Puanlama servisi (Kod.gs). API anahtarı sayfada değil, orada durur.
+    const res=await fetch(PUAN_URL,{method:'POST',body:JSON.stringify({gorev:gorevNo,cevap:answer,sure:elapsed})});
+    const ev=await res.json();
+    if(ev.hata)throw new Error(ev.hata);
+    if(gorevNo!==currentTaskIdx)return;
+    if(ev.destek){ // zor bir şey yazılmışsa puan verme
+      delete scores[gorevNo];
+      document.getElementById('eval-loading').style.display='none';
+      document.getElementById('eval-content').style.display='block';
+      document.getElementById('eval-score').textContent='';
+      document.getElementById('eval-verdict-title').textContent='Oyuna bir ara verelim';
+      document.getElementById('eval-text').textContent='Yazdığın şeyi puanlamak istemiyoruz. Bunu gerçekten yaşıyorsan tek başına taşımak zorunda değilsin. Bugün güvendiğin birine ya da bir uzmana anlat. Kendini güvende hissetmiyorsan 112\'yi ara.';
+      ['orig','depth','llm'].forEach(k=>{document.getElementById('dim-'+k).style.width='0';document.getElementById('dim-'+k+'-val').textContent='—'});
+      return;
+    }
 
-    scores.push({score:ev.score,orig:ev.originality,depth:ev.depth,llm:ev.llm_smell});
+    scores[gorevNo]={score:ev.score,orig:ev.originality,depth:ev.depth,llm:ev.llm_smell};
 
     // render
     document.getElementById('eval-loading').style.display='none';
@@ -786,10 +777,14 @@ GEÇEN SÜRE: ${elapsed} saniye (önerilen süre: ${t.timerSec} saniye)
   }catch(e){
     document.getElementById('eval-loading').style.display='none';
     document.getElementById('eval-content').style.display='block';
+    const sinir=e.message==='sinir';
     document.getElementById('eval-score').textContent='—';
-    document.getElementById('eval-verdict-title').textContent='Bağlantı hatası';
-    document.getElementById('eval-text').textContent='API\'ye ulaşılamadı. İnternet bağlantını kontrol et veya tekrar dene.';
-    scores.push({score:50,orig:50,depth:50,llm:50});
+    document.getElementById('eval-score').className='eval-score-big';
+    document.getElementById('eval-verdict-title').textContent=sinir?'Hakem bugünlük yoruldu':'Hakeme ulaşılamadı';
+    document.getElementById('eval-text').textContent=sinir?'Günlük değerlendirme sınırı doldu ya da çok kişi aynı anda gönderdi. Birazdan ya da yarın tekrar dene. Bu görev puanına sayılmadı.':'Cevabın değerlendirilemedi. Tekrar gönderebilir ya da sonraki göreve geçebilirsin. Bu görev puanına sayılmadı.';
+    ['orig','depth','llm'].forEach(k=>{document.getElementById('dim-'+k).style.width='0';document.getElementById('dim-'+k+'-val').textContent='—'});
+  }finally{
+    gonder.disabled=false;
   }
 }
 
@@ -809,15 +804,20 @@ function nextTask(){
 }
 
 function skipTask(){
-  scores.push({score:20,orig:20,depth:20,llm:80});
+  scores[currentTaskIdx]={score:20,orig:20,depth:20,llm:80};
   nextTask();
 }
 
+function alertYok(){ // hiçbir görev puanlanamadıysa başa dön
+  initTask();
+  document.getElementById('task-sub').textContent='Hiçbir görev puanlanamadı, sonuç çıkmadı. Baştan deneyebilirsin.';
+}
+
 function showFinalResult(){
-  if(scores.length===0)return;
-  const avg=Math.round(scores.reduce((a,b)=>a+b.score,0)/scores.length);
-  const avgOrig=Math.round(scores.reduce((a,b)=>a+b.orig,0)/scores.length);
-  const avgDepth=Math.round(scores.reduce((a,b)=>a+b.depth,0)/scores.length);
+  const sayilan=scores.filter(Boolean),n=sayilan.length;
+  if(!n){alertYok();return;}
+  const ort=k=>Math.round(sayilan.reduce((a,b)=>a+b[k],0)/n);
+  const avg=ort('score'),avgOrig=ort('orig'),avgDepth=ort('depth');
 
   let grade,cls,title,verdict;
   if(avg<30){grade='F';cls='grade-F';title='Dijital Protez Vakası';verdict='Beynin LLM olmadan çalışmıyor. Bu test sana ayna tuttu — bakabildin mi? Özgün düşünce neredeyse yok. Acil farkındalık gerekiyor.'}
@@ -833,7 +833,7 @@ function showFinalResult(){
   document.getElementById('result-title').textContent=title;
   document.getElementById('result-verdict').textContent=verdict;
   document.getElementById('rg-avg').textContent=avg+'/100';
-  document.getElementById('rg-done').textContent=scores.length+'/'+TASKS.length;
+  document.getElementById('rg-done').textContent=n+'/'+TASKS.length;
   document.getElementById('rg-best').textContent=avgOrig>avgDepth?'Özgünlük':'Derinlik';
 }
 

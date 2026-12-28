@@ -11,13 +11,13 @@ Does leaning on AI make your own thinking weaker? This awareness project gives y
 **Features**
 
 - Five open tasks such as an instant metaphor, refuting your own belief, or describing a room without visuals
-- Designed to be judged on originality, depth and "LLM smell"
+- Judged on originality, depth and "LLM smell"
 - A manifesto, a guide on when to use an LLM and when to think yourself, and daily alerts
 - The 12-minute rule: try it yourself for 12 minutes before you ask an LLM
 
 **Good to know**
 
-- **The AI scoring does not work in the public version at the moment.** It needs a backend that keeps the API key safe.
+- Answers are scored by an open model (gpt-oss-120b) on Groq through a small Google Apps Script service (`Kod.gs`), which keeps the API key off the page. There is a daily limit. Please do not enter personal information.
 - Single HTML file, no dependencies. The full original text is in [DETAILS.md](DETAILS.md).
 
 ## Deutsch
@@ -27,13 +27,13 @@ Macht es das eigene Denken schwächer, wenn man sich auf KI verlässt? Dieses Pr
 **Funktionen**
 
 - Fünf offene Aufgaben, etwa eine spontane Metapher, die eigene Überzeugung widerlegen oder einen Raum ohne Bilder beschreiben
-- Bewertet werden sollen Originalität, Tiefe und „LLM-Geruch“
+- Bewertet werden Originalität, Tiefe und „LLM-Geruch“
 - Ein Manifest, ein Leitfaden, wann ein LLM hilft und wann man selbst denken sollte, und tägliche Hinweise
 - Die 12-Minuten-Regel: erst 12 Minuten selbst versuchen, dann das LLM fragen
 
 **Gut zu wissen**
 
-- **Die KI-Bewertung funktioniert in der öffentlichen Version derzeit nicht.** Sie braucht ein Backend, das den API-Schlüssel schützt.
+- Die Antworten bewertet ein offenes Modell (gpt-oss-120b) bei Groq über einen kleinen Google-Apps-Script-Dienst (`Kod.gs`), der den API-Schlüssel von der Seite fernhält. Es gibt ein Tageslimit. Bitte keine persönlichen Daten eingeben.
 - Eine einzige HTML-Datei ohne Abhängigkeiten. Der vollständige Originaltext steht in [DETAILS.md](DETAILS.md).
 
 ## Español
@@ -43,13 +43,13 @@ Macht es das eigene Denken schwächer, wenn man sich auf KI verlässt? Dieses Pr
 **Funciones**
 
 - Cinco tareas abiertas: una metáfora instantánea, refutar tu propia creencia o describir una habitación sin imágenes, entre otras
-- Pensado para valorar originalidad, profundidad y «olor a LLM»
+- Valora originalidad, profundidad y «olor a LLM»
 - Un manifiesto, una guía sobre cuándo usar un LLM y cuándo pensar por tu cuenta, y avisos diarios
 - La regla de los 12 minutos: inténtalo 12 minutos antes de preguntar a un LLM
 
 **Conviene saber**
 
-- **La evaluación con IA no funciona ahora mismo en la versión pública.** Necesita un backend que proteja la clave de la API.
+- Un modelo abierto (gpt-oss-120b) en Groq puntúa las respuestas mediante un pequeño servicio de Google Apps Script (`Kod.gs`), que mantiene la clave de la API fuera de la página. Hay un límite diario. No escribas datos personales.
 - Un solo archivo HTML, sin dependencias. El texto original completo está en [DETAILS.md](DETAILS.md).
 
 ## Türkçe
@@ -59,13 +59,13 @@ Yapay zekaya yaslanmak kendi düşünme gücünü zayıflatıyor mu? Bu farkınd
 **Özellikler**
 
 - Beş açık uçlu görev: anında metafor, kendi fikrini çürütme, mekanı görsel kullanmadan anlatma gibi
-- Özgünlük, derinlik ve "LLM kokusu" üzerinden değerlendirilmek üzere tasarlandı
+- Özgünlük, derinlik ve "LLM kokusu" üzerinden değerlendirilir
 - Bir manifesto, LLM'e ne zaman sorup ne zaman kendin düşüneceğine dair rehber ve günlük uyarılar
 - 12 dakika kuralı: LLM'e sormadan önce 12 dakika kendin uğraş
 
 **Bilmekte fayda var**
 
-- **Yapay zeka puanlaması herkese açık sürümde şu an çalışmıyor.** API anahtarını güvende tutacak bir sunucu gerekiyor.
+- Cevapları Groq'taki açık bir model (gpt-oss-120b) puanlar. İstek küçük bir Google Apps Script servisinden (`Kod.gs`) geçer, API anahtarı sayfada durmaz. Günlük sınır vardır. Kişisel bilgi yazma.
 - Tek HTML dosyası, bağımlılık yok. Özgün metnin tamamı [DETAILS.md](DETAILS.md) dosyasında.
 
 ---
